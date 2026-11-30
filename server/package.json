@@ -1,0 +1,23 @@
+{
+    "name": "repopulse-server",
+    "version": "1.0.0",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "dev": "nodemon server.js",
+        "start": "node server.js"
+    },
+    "dependencies": {
+        "@octokit/graphql": "^8.2.2",
+        "@octokit/rest": "^21.1.1",
+        "axios": "^1.7.9",
+        "cors": "^2.8.5",
+        "dotenv": "^16.4.7",
+        "express": "^4.21.2",
+        "express-session": "^1.19.0",
+        "helmet": "^8.0.0"
+    },
+    "devDependencies": {
+        "nodemon": "^3.1.7"
+    }
+}

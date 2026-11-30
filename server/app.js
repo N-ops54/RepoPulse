@@ -1,0 +1,69 @@
+
+import express from "express";
+import cors from "cors";
+import helmet from "helmet";
+import session from "express-session";
+
+import authRoutes from "./routes/authRoutes.js";
+import repositoryRoutes from "./routes/repositoryRoutes.js";
+
+const app = express();
+
+// Security headers
+app.use(helmet());
+
+// Allow requests from React frontend
+app.use(
+    cors({
+        origin: process.env.CLIENT_ORIGIN || "http://localhost:5173",
+        credentials: true,
+    })
+);
+
+// Parse JSON request bodies
+app.use(express.json());
+
+// Session configuration
+app.use(
+    session({
+        name: "repopulse.sid",
+        secret: process.env.SESSION_SECRET,
+        resave: false,
+        saveUninitialized: false,
+        cookie: {
+            httpOnly: true,
+            secure: false, // Local development only
+            sameSite: "lax",
+            maxAge: 24 * 60 * 60 * 1000,
+        },
+    })
+);
+
+// Root endpoint
+app.get("/", (req, res) => {
+    res.send("RepoPulse backend is running!");
+});
+
+// Health check
+app.get("/api/health", (req, res) => {
+    res.json({
+        status: "ok",
+        message: "RepoPulse API is running",
+    });
+});
+
+// GitHub authentication routes
+app.use("/auth", authRoutes);
+
+// GitHub repository routes
+app.use("/api/repositories", repositoryRoutes);
+
+// Handle unknown routes
+app.use((req, res) => {
+    res.status(404).json({
+        message: "Route not found",
+        path: req.originalUrl,
+    });
+});
+
+export default app;
