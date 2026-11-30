@@ -1,5 +1,8 @@
 
 import { useEffect, useState } from "react";
+
+import ProjectSelector from "./components/ProjectSelector";
+
 import {
     getGitHubUser,
     getRepositories,
@@ -8,6 +11,8 @@ import {
 function App() {
     const [user, setUser] = useState(null);
     const [repositories, setRepositories] = useState([]);
+    const [selectedRepository, setSelectedRepository] = useState(null);
+
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
 
@@ -22,6 +27,7 @@ function App() {
                 if (!session.connected) {
                     setUser(null);
                     setRepositories([]);
+                    setSelectedRepository(null);
                     return;
                 }
 
@@ -29,9 +35,16 @@ function App() {
 
                 const repositoryData = await getRepositories();
 
-                setRepositories(repositoryData.repositories || []);
+                const repoList = repositoryData.repositories || [];
+
+                setRepositories(repoList);
+
+                // Automatically select the first repository
+                if (repoList.length > 0) {
+                    setSelectedRepository(repoList[0]);
+                }
             } catch (err) {
-                setError(err.message || "Something went wrong.");
+                setError(err.message || "Unable to load dashboard.");
             } finally {
                 setLoading(false);
             }
@@ -48,7 +61,9 @@ function App() {
         return (
             <main className="page">
                 <h1>RepoPulse</h1>
-                <p>Loading your GitHub projects...</p>
+                <p className="loading-message">
+                    Loading your GitHub projects...
+                </p>
             </main>
         );
     }
@@ -58,9 +73,10 @@ function App() {
             <main className="page">
                 <section className="welcome-card">
                     <h1>RepoPulse</h1>
+
                     <p>
-                        Connect your GitHub account to view and monitor
-                        your repositories.
+                        Connect your GitHub account to monitor your
+                        repositories and project progress.
                     </p>
 
                     <button onClick={connectGitHub}>
@@ -76,16 +92,20 @@ function App() {
     return (
         <main className="page">
             <header className="dashboard-header">
-                <div>
-                    <h1>RepoPulse</h1>
-                    <p>GitHub Project Monitoring Dashboard</p>
+                <div className="brand">
+                    <div className="brand-icon">R</div>
+
+                    <div>
+                        <h1>RepoPulse</h1>
+                        <p>GitHub Project Dashboard</p>
+                    </div>
                 </div>
 
                 <div className="user-profile">
                     {user.avatarUrl && (
                         <img
                             src={user.avatarUrl}
-                            alt="GitHub avatar"
+                            alt={`${user.login} avatar`}
                             className="avatar"
                         />
                     )}
@@ -94,77 +114,180 @@ function App() {
                 </div>
             </header>
 
-            <section className="summary">
-                <div className="summary-card">
-                    <span>Total repositories</span>
-                    <strong>{repositories.length}</strong>
-                </div>
+            {error && <p className="error">{error}</p>}
 
-                <div className="summary-card">
-                    <span>Public repositories</span>
-                    <strong>
-                        {repositories.filter((repo) => !repo.isPrivate).length}
-                    </strong>
-                </div>
-
-                <div className="summary-card">
-                    <span>Private repositories</span>
-                    <strong>
-                        {repositories.filter((repo) => repo.isPrivate).length}
-                    </strong>
-                </div>
+            <section className="project-selection-section">
+                <ProjectSelector
+                    repositories={repositories}
+                    selectedRepository={selectedRepository}
+                    onSelectRepository={setSelectedRepository}
+                />
             </section>
 
-            <section className="repositories-section">
-                <h2>Your Projects</h2>
+            {repositories.length === 0 ? (
+                <section className="empty-state">
+                    <h2>No repositories found</h2>
+                    <p>
+                        Your GitHub account does not currently have
+                        repositories available to RepoPulse.
+                    </p>
+                </section>
+            ) : (
+                <>
+                    {selectedRepository && (
+                        <section className="selected-project">
+                            <div className="selected-project-header">
+                                <div>
+                                    <p className="section-eyebrow">
+                                        SELECTED PROJECT
+                                    </p>
 
-                {error && <p className="error">{error}</p>}
+                                    <h2>{selectedRepository.name}</h2>
 
-                {repositories.length === 0 ? (
-                    <p>No repositories were found.</p>
-                ) : (
-                    <div className="repository-grid">
-                        {repositories.map((repo) => (
-                            <article className="repository-card" key={repo.id}>
-                                <div className="repo-title">
-                                    <h3>{repo.name}</h3>
-
-                                    <span className={repo.isPrivate ? "private" : "public"}>
-                                        {repo.isPrivate ? "Private" : "Public"}
-                                    </span>
+                                    <p className="project-description">
+                                        {selectedRepository.description ||
+                                            "No description provided."}
+                                    </p>
                                 </div>
-
-                                <p className="repo-description">
-                                    {repo.description || "No description provided."}
-                                </p>
-
-                                <div className="repo-stats">
-                                    <span>
-                                        Language: {repo.language || "Not specified"}
-                                    </span>
-                                    <span>★ {repo.stars}</span>
-                                    <span>Forks: {repo.forks}</span>
-                                </div>
-
-                                <p className="repo-updated">
-                                    Last updated:{" "}
-                                    {repo.updatedAt
-                                        ? new Date(repo.updatedAt).toLocaleDateString()
-                                        : "Unknown"}
-                                </p>
 
                                 <a
-                                    href={repo.url}
+                                    className="github-link"
+                                    href={selectedRepository.url}
                                     target="_blank"
                                     rel="noreferrer"
                                 >
-                                    View on GitHub →
+                                    View on GitHub ↗
                                 </a>
-                            </article>
-                        ))}
-                    </div>
-                )}
-            </section>
+                            </div>
+
+                            <div className="project-tags">
+                                <span>
+                                    {selectedRepository.language ||
+                                        "Language not detected"}
+                                </span>
+
+                                <span>
+                                    {selectedRepository.isPrivate
+                                        ? "Private"
+                                        : "Public"}
+                                </span>
+
+                                <span>
+                                    Branch: {selectedRepository.defaultBranch}
+                                </span>
+                            </div>
+
+                            <div className="project-metrics">
+                                <div className="project-metric">
+                                    <span>Stars</span>
+                                    <strong>{selectedRepository.stars}</strong>
+                                </div>
+
+                                <div className="project-metric">
+                                    <span>Forks</span>
+                                    <strong>{selectedRepository.forks}</strong>
+                                </div>
+
+                                <div className="project-metric">
+                                    <span>Open issues</span>
+                                    <strong>{selectedRepository.openIssues}</strong>
+                                </div>
+                            </div>
+
+                            <div className="latest-commit">
+                                <span className="commit-label">
+                                    LATEST COMMIT
+                                </span>
+
+                                <p className="commit-message">
+                                    {selectedRepository.lastCommitMessage ||
+                                        "No commit message available"}
+                                </p>
+
+                                <div className="commit-meta">
+                                    <span>
+                                        {selectedRepository.lastCommitAuthor ||
+                                            selectedRepository.owner}
+                                    </span>
+
+                                    {selectedRepository.lastCommitDate && (
+                                        <span>
+                                            {new Date(
+                                                selectedRepository.lastCommitDate
+                                            ).toLocaleDateString()}
+                                        </span>
+                                    )}
+                                </div>
+                            </div>
+                        </section>
+                    )}
+
+                    <section className="repositories-section">
+                        <div className="section-heading">
+                            <div>
+                                <h2>Your repositories</h2>
+                                <p>
+                                    Select a repository to view its overview.
+                                </p>
+                            </div>
+
+                            <span className="repository-count">
+                                {repositories.length} repositories
+                            </span>
+                        </div>
+
+                        <div className="repository-grid">
+                            {repositories.map((repo) => {
+                                const isSelected =
+                                    selectedRepository?.id === repo.id;
+
+                                return (
+                                    <button
+                                        type="button"
+                                        className={`repository-card ${isSelected ? "selected" : ""
+                                            }`}
+                                        key={repo.id}
+                                        onClick={() => setSelectedRepository(repo)}
+                                    >
+                                        <div className="repo-card-top">
+                                            <h3>{repo.name}</h3>
+
+                                            <span
+                                                className={
+                                                    repo.isPrivate ? "private" : "public"
+                                                }
+                                            >
+                                                {repo.isPrivate ? "Private" : "Public"}
+                                            </span>
+                                        </div>
+
+                                        <p className="repo-description">
+                                            {repo.description ||
+                                                "No description provided."}
+                                        </p>
+
+                                        <div className="repo-stats">
+                                            <span>
+                                                {repo.language || "Unknown language"}
+                                            </span>
+
+                                            <span>★ {repo.stars}</span>
+
+                                            <span>Forks: {repo.forks}</span>
+                                        </div>
+
+                                        <div className="repo-card-footer">
+                                            {isSelected
+                                                ? "Selected project"
+                                                : "Select project →"}
+                                        </div>
+                                    </button>
+                                );
+                            })}
+                        </div>
+                    </section>
+                </>
+            )}
         </main>
     );
 }
