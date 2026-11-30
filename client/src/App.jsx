@@ -1,78 +1,171 @@
 
-import React from "react";
+import { useEffect, useState } from "react";
+import {
+    getGitHubUser,
+    getRepositories,
+} from "./services/githubService";
 
 function App() {
-    return (
-        <div className="app">
-            <aside className="sidebar">
-                <div className="brand">
-                    <span className="brand-icon">R</span>
-                    <span>RepoPulse</span>
-                </div>
+    const [user, setUser] = useState(null);
+    const [repositories, setRepositories] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState("");
 
-                <p className="sidebar-label">WORKSPACE</p>
+    useEffect(() => {
+        async function loadDashboard() {
+            try {
+                setLoading(true);
+                setError("");
 
-                <nav>
-                    <button className="nav-item active">
-                        Project Overview
-                    </button>
+                const session = await getGitHubUser();
 
-                    <button className="nav-item">
-                        Pull Requests
-                    </button>
+                if (!session.connected) {
+                    setUser(null);
+                    setRepositories([]);
+                    return;
+                }
 
-                    <button className="nav-item">
-                        Issues & Tasks
-                    </button>
+                setUser(session.user);
 
-                    <button className="nav-item">
-                        Contributors
-                    </button>
-                </nav>
+                const repositoryData = await getRepositories();
 
-                <div className="sidebar-footer">
-                    <p>GitHub Integration</p>
-                    <span className="connection-status">
-                        Demo mode
-                    </span>
-                </div>
-            </aside>
+                setRepositories(repositoryData.repositories || []);
+            } catch (err) {
+                setError(err.message || "Something went wrong.");
+            } finally {
+                setLoading(false);
+            }
+        }
 
-            <main className="main-content">
-                <header className="topbar">
-                    <span>Workspace / Projects</span>
+        loadDashboard();
+    }, []);
 
-                    <button className="connect-button">
+    function connectGitHub() {
+        window.location.href = "http://localhost:4000/auth/github";
+    }
+
+    if (loading) {
+        return (
+            <main className="page">
+                <h1>RepoPulse</h1>
+                <p>Loading your GitHub projects...</p>
+            </main>
+        );
+    }
+
+    if (!user) {
+        return (
+            <main className="page">
+                <section className="welcome-card">
+                    <h1>RepoPulse</h1>
+                    <p>
+                        Connect your GitHub account to view and monitor
+                        your repositories.
+                    </p>
+
+                    <button onClick={connectGitHub}>
                         Connect GitHub
                     </button>
-                </header>
 
-                <section className="welcome">
-                    <p className="eyebrow">
-                        ENGINEERING COMMAND CENTER
-                    </p>
-
-                    <h1>
-                        Project progress,
-                        <span> without the guesswork.</span>
-                    </h1>
-
-                    <p>
-                        Understand what shipped, who contributed,
-                        and what still needs attention.
-                    </p>
-                </section>
-
-                <section className="project-section">
-                    <h2>Projects</h2>
-
-                    <p>
-                        Your GitHub repositories will appear here
-                        after connecting your account.
-                    </p>
+                    {error && <p className="error">{error}</p>}
                 </section>
             </main>
-        </div>
+        );
+    }
+
+    return (
+        <main className="page">
+            <header className="dashboard-header">
+                <div>
+                    <h1>RepoPulse</h1>
+                    <p>GitHub Project Monitoring Dashboard</p>
+                </div>
+
+                <div className="user-profile">
+                    {user.avatarUrl && (
+                        <img
+                            src={user.avatarUrl}
+                            alt="GitHub avatar"
+                            className="avatar"
+                        />
+                    )}
+
+                    <span>{user.login}</span>
+                </div>
+            </header>
+
+            <section className="summary">
+                <div className="summary-card">
+                    <span>Total repositories</span>
+                    <strong>{repositories.length}</strong>
+                </div>
+
+                <div className="summary-card">
+                    <span>Public repositories</span>
+                    <strong>
+                        {repositories.filter((repo) => !repo.isPrivate).length}
+                    </strong>
+                </div>
+
+                <div className="summary-card">
+                    <span>Private repositories</span>
+                    <strong>
+                        {repositories.filter((repo) => repo.isPrivate).length}
+                    </strong>
+                </div>
+            </section>
+
+            <section className="repositories-section">
+                <h2>Your Projects</h2>
+
+                {error && <p className="error">{error}</p>}
+
+                {repositories.length === 0 ? (
+                    <p>No repositories were found.</p>
+                ) : (
+                    <div className="repository-grid">
+                        {repositories.map((repo) => (
+                            <article className="repository-card" key={repo.id}>
+                                <div className="repo-title">
+                                    <h3>{repo.name}</h3>
+
+                                    <span className={repo.isPrivate ? "private" : "public"}>
+                                        {repo.isPrivate ? "Private" : "Public"}
+                                    </span>
+                                </div>
+
+                                <p className="repo-description">
+                                    {repo.description || "No description provided."}
+                                </p>
+
+                                <div className="repo-stats">
+                                    <span>
+                                        Language: {repo.language || "Not specified"}
+                                    </span>
+                                    <span>★ {repo.stars}</span>
+                                    <span>Forks: {repo.forks}</span>
+                                </div>
+
+                                <p className="repo-updated">
+                                    Last updated:{" "}
+                                    {repo.updatedAt
+                                        ? new Date(repo.updatedAt).toLocaleDateString()
+                                        : "Unknown"}
+                                </p>
+
+                                <a
+                                    href={repo.url}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                >
+                                    View on GitHub →
+                                </a>
+                            </article>
+                        ))}
+                    </div>
+                )}
+            </section>
+        </main>
     );
 }
 
