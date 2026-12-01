@@ -1,8 +1,12 @@
 
+import "dotenv/config";
+
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
 import session from "express-session";
+
+import pool from "./config/db.js";
 
 import authRoutes from "./routes/authRoutes.js";
 import repositoryRoutes from "./routes/repositoryRoutes.js";
@@ -54,6 +58,27 @@ app.get("/api/health", (req, res) => {
     });
 });
 
+// PostgreSQL database test
+app.get("/api/db-test", async (req, res) => {
+    try {
+        const result = await pool.query(
+            "SELECT current_database()"
+        );
+
+        res.json({
+            success: true,
+            database: result.rows[0].current_database,
+        });
+    } catch (error) {
+        console.error("Database test error:", error.message);
+
+        res.status(500).json({
+            success: false,
+            message: "Database connection failed",
+        });
+    }
+});
+
 // GitHub authentication routes
 app.use("/auth", authRoutes);
 
@@ -63,7 +88,7 @@ app.use("/api/repositories", repositoryRoutes);
 // Repository activity routes
 app.use("/api/activity", activityRoutes);
 
-//Repo health scores
+// Repository health scores
 app.use("/api/health", healthRoutes);
 
 // Handle unknown routes
