@@ -6,6 +6,7 @@ import session from "express-session";
 
 import authRoutes from "./routes/authRoutes.js";
 import repositoryRoutes from "./routes/repositoryRoutes.js";
+import activityRoutes from "./routes/activityRoutes.js";
 
 const app = express();
 
@@ -57,6 +58,9 @@ app.use("/auth", authRoutes);
 
 // GitHub repository routes
 app.use("/api/repositories", repositoryRoutes);
+
+// Repository activity routes
+app.use("/api/activity", activityRoutes);
 
 // Handle unknown routes
 app.use((req, res) => {

@@ -486,3 +486,127 @@ button {
     flex-direction: column;
   }
 }
+
+
+/* Expandable repository cards */
+
+.repository-card-wrapper {
+  min-width: 0;
+  overflow: hidden;
+  background: white;
+  border: 1px solid #e4e4e7;
+  border-radius: 12px;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.repository-card-wrapper:hover {
+  border-color: #a1a1aa;
+  box-shadow: 0 5px 18px rgba(0, 0, 0, 0.04);
+}
+
+.repository-card-wrapper.selected {
+  border-color: #18181b;
+  box-shadow: 0 0 0 1px #18181b;
+}
+
+.repository-card-wrapper.expanded {
+  grid-column: 1 / -1;
+}
+
+/* Repository card selection area */
+
+.repository-card-select {
+  display: block;
+  width: 100%;
+  padding: 22px;
+  text-align: left;
+  color: #18181b;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+}
+
+.repository-card-select:hover {
+  background: #fcfcfc;
+}
+
+/* README toggle */
+
+.repo-card-actions {
+  padding: 0 22px 18px;
+}
+
+.readme-toggle-button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 11px 14px;
+  background: #f4f4f5;
+  color: #27272a;
+  border: 1px solid #e4e4e7;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.readme-toggle-button:hover {
+  background: #e4e4e7;
+  border-color: #d4d4d8;
+}
+
+.readme-toggle-button span {
+  font-size: 18px;
+  line-height: 1;
+}
+
+/* Expanded README */
+
+.repo-readme-expanded {
+  padding: 0 22px 22px;
+  border-top: 1px solid #e4e4e7;
+}
+
+/* Override README component spacing inside the card */
+
+.repo-readme-expanded .readme-section {
+  margin-top: 0;
+  padding: 22px 0 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+}
+
+.repo-readme-expanded .readme-header {
+  padding-bottom: 16px;
+}
+
+.repo-readme-expanded .readme-content {
+  max-height: 700px;
+  overflow-y: auto;
+}
+
+/* Mobile layout */
+
+@media (max-width: 768px) {
+  .repository-card-wrapper.expanded {
+    grid-column: auto;
+  }
+
+  .repository-card-select {
+    padding: 18px;
+  }
+
+  .repo-card-actions {
+    padding: 0 18px 18px;
+  }
+
+  .repo-readme-expanded {
+    padding: 0 18px 18px;
+  }
+}

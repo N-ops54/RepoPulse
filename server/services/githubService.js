@@ -44,7 +44,10 @@ async function getLatestCommit(owner, repository, accessToken) {
         return {
             message: commit.commit.message,
             date: commit.commit.author?.date || null,
-            author: commit.author?.login || commit.commit.author?.name || "Unknown",
+            author:
+                commit.author?.login ||
+                commit.commit.author?.name ||
+                "Unknown",
         };
     } catch (error) {
         console.error(
@@ -133,4 +136,54 @@ export async function getRepositoryReadme(
         htmlUrl: data.html_url,
         content,
     };
+}
+
+// Repository commit history
+export async function getRepositoryCommits(
+    owner,
+    repository,
+    accessToken,
+    options = {}
+) {
+    const {
+        page = 1,
+        perPage = 10,
+        since,
+        until,
+    } = options;
+
+    const queryParams = new URLSearchParams({
+        page: String(page),
+        per_page: String(perPage),
+    });
+
+    if (since) {
+        queryParams.set("since", since);
+    }
+
+    if (until) {
+        queryParams.set("until", until);
+    }
+
+    const path =
+        `/repos/${encodeURIComponent(owner)}` +
+        `/${encodeURIComponent(repository)}` +
+        `/commits?${queryParams.toString()}`;
+
+    const commits = await githubRequest(path, accessToken);
+
+    return commits.map((item) => ({
+        sha: item.sha,
+        shortSha: item.sha.substring(0, 7),
+        message: item.commit.message,
+        author:
+            item.author?.login ||
+            item.commit.author?.name ||
+            "Unknown",
+        authorAvatar: item.author?.avatar_url || null,
+        authorName: item.commit.author?.name || "Unknown",
+        date: item.commit.author?.date || null,
+        url: item.html_url,
+        parentCount: item.parents?.length || 0,
+    }));
 }

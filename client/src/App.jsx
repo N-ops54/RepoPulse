@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 
 import ProjectSelector from "./components/ProjectSelector";
+import ReadmeViewer from "./components/ReadmeViewer";
 
 import {
     getGitHubUser,
@@ -12,6 +13,9 @@ function App() {
     const [user, setUser] = useState(null);
     const [repositories, setRepositories] = useState([]);
     const [selectedRepository, setSelectedRepository] = useState(null);
+
+    const [openReadmeRepositoryId, setOpenReadmeRepositoryId] =
+        useState(null);
 
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
@@ -28,18 +32,17 @@ function App() {
                     setUser(null);
                     setRepositories([]);
                     setSelectedRepository(null);
+                    setOpenReadmeRepositoryId(null);
                     return;
                 }
 
                 setUser(session.user);
 
                 const repositoryData = await getRepositories();
-
                 const repoList = repositoryData.repositories || [];
 
                 setRepositories(repoList);
 
-                // Automatically select the first repository
                 if (repoList.length > 0) {
                     setSelectedRepository(repoList[0]);
                 }
@@ -57,10 +60,17 @@ function App() {
         window.location.href = "http://localhost:4000/auth/github";
     }
 
+    function toggleReadme(repositoryId) {
+        setOpenReadmeRepositoryId((currentId) =>
+            currentId === repositoryId ? null : repositoryId
+        );
+    }
+
     if (loading) {
         return (
             <main className="page">
                 <h1>RepoPulse</h1>
+
                 <p className="loading-message">
                     Loading your GitHub projects...
                 </p>
@@ -127,6 +137,7 @@ function App() {
             {repositories.length === 0 ? (
                 <section className="empty-state">
                     <h2>No repositories found</h2>
+
                     <p>
                         Your GitHub account does not currently have
                         repositories available to RepoPulse.
@@ -226,8 +237,9 @@ function App() {
                         <div className="section-heading">
                             <div>
                                 <h2>Your repositories</h2>
+
                                 <p>
-                                    Select a repository to view its overview.
+                                    Select a repository or expand its README.
                                 </p>
                             </div>
 
@@ -241,47 +253,89 @@ function App() {
                                 const isSelected =
                                     selectedRepository?.id === repo.id;
 
+                                const isReadmeOpen =
+                                    openReadmeRepositoryId === repo.id;
+
                                 return (
-                                    <button
-                                        type="button"
-                                        className={`repository-card ${isSelected ? "selected" : ""
+                                    <article
+                                        className={`repository-card-wrapper ${isSelected ? "selected" : ""
+                                            } ${isReadmeOpen ? "expanded" : ""
                                             }`}
                                         key={repo.id}
-                                        onClick={() => setSelectedRepository(repo)}
                                     >
-                                        <div className="repo-card-top">
-                                            <h3>{repo.name}</h3>
+                                        <button
+                                            type="button"
+                                            className="repository-card-select"
+                                            onClick={() =>
+                                                setSelectedRepository(repo)
+                                            }
+                                        >
+                                            <div className="repo-card-top">
+                                                <h3>{repo.name}</h3>
 
-                                            <span
-                                                className={
-                                                    repo.isPrivate ? "private" : "public"
+                                                <span
+                                                    className={
+                                                        repo.isPrivate
+                                                            ? "private"
+                                                            : "public"
+                                                    }
+                                                >
+                                                    {repo.isPrivate
+                                                        ? "Private"
+                                                        : "Public"}
+                                                </span>
+                                            </div>
+
+                                            <p className="repo-description">
+                                                {repo.description ||
+                                                    "No description provided."}
+                                            </p>
+
+                                            <div className="repo-stats">
+                                                <span>
+                                                    {repo.language ||
+                                                        "Unknown language"}
+                                                </span>
+
+                                                <span>★ {repo.stars}</span>
+
+                                                <span>Forks: {repo.forks}</span>
+                                            </div>
+
+                                            <div className="repo-card-footer">
+                                                {isSelected
+                                                    ? "Selected project"
+                                                    : "Select project →"}
+                                            </div>
+                                        </button>
+
+                                        <div className="repo-card-actions">
+                                            <button
+                                                type="button"
+                                                className="readme-toggle-button"
+                                                aria-expanded={isReadmeOpen}
+                                                onClick={() =>
+                                                    toggleReadme(repo.id)
                                                 }
                                             >
-                                                {repo.isPrivate ? "Private" : "Public"}
-                                            </span>
+                                                {isReadmeOpen
+                                                    ? "Hide README"
+                                                    : "View README"}
+
+                                                <span>
+                                                    {isReadmeOpen ? "−" : "+"}
+                                                </span>
+                                            </button>
                                         </div>
 
-                                        <p className="repo-description">
-                                            {repo.description ||
-                                                "No description provided."}
-                                        </p>
-
-                                        <div className="repo-stats">
-                                            <span>
-                                                {repo.language || "Unknown language"}
-                                            </span>
-
-                                            <span>★ {repo.stars}</span>
-
-                                            <span>Forks: {repo.forks}</span>
-                                        </div>
-
-                                        <div className="repo-card-footer">
-                                            {isSelected
-                                                ? "Selected project"
-                                                : "Select project →"}
-                                        </div>
-                                    </button>
+                                        {isReadmeOpen && (
+                                            <div className="repo-readme-expanded">
+                                                <ReadmeViewer
+                                                    repository={repo}
+                                                />
+                                            </div>
+                                        )}
+                                    </article>
                                 );
                             })}
                         </div>

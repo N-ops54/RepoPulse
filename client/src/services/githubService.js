@@ -28,3 +28,22 @@ export async function getRepositories() {
 
     return response.json();
 }
+
+export async function getRepositoryReadme(owner, repository) {
+    const response = await fetch(
+        `${API_BASE}/api/repositories/${encodeURIComponent(owner)}/${encodeURIComponent(repository)}/readme`,
+        {
+            credentials: "include",
+        }
+    );
+
+    const result = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+        throw new Error(
+            result.message || "Could not load repository README."
+        );
+    }
+
+    return result;
+}
