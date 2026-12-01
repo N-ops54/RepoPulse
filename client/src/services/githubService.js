@@ -47,3 +47,49 @@ export async function getRepositoryReadme(owner, repository) {
 
     return result;
 }
+
+// Feature 3: Repository commit history
+export async function getRepositoryCommits(
+    owner,
+    repository,
+    options = {}
+) {
+    const {
+        page = 1,
+        perPage = 10,
+        since,
+        until,
+    } = options;
+
+    const params = new URLSearchParams({
+        page: String(page),
+        per_page: String(perPage),
+    });
+
+    if (since) {
+        params.set("since", since);
+    }
+
+    if (until) {
+        params.set("until", until);
+    }
+
+    const response = await fetch(
+        `${API_BASE}/api/activity/${encodeURIComponent(owner)}/${encodeURIComponent(repository)}/commits?${params.toString()}`,
+        {
+            credentials: "include",
+        }
+    );
+
+    const result = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+        throw new Error(
+            result.error ||
+            result.message ||
+            "Could not fetch commit history."
+        );
+    }
+
+    return result;
+}
