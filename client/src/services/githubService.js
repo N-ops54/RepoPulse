@@ -93,3 +93,23 @@ export async function getRepositoryCommits(
 
     return result;
 }
+
+
+export async function getRepositoryHealth(owner, repository) {
+    const response = await fetch(
+        `${API_BASE}/api/health/${encodeURIComponent(owner)}/${encodeURIComponent(repository)}`,
+        {
+            credentials: "include",
+        }
+    );
+
+    const result = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+        throw new Error(
+            result.message || "Could not load repository health."
+        );
+    }
+
+    return result;
+}

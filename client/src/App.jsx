@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import ProjectSelector from "./components/ProjectSelector";
 import ReadmeViewer from "./components/ReadmeViewer";
 import CommitHistory from "./components/CommitHistory";
+import RepositoryHealth from "./components/RepositoryHealth";
 
 import {
     getGitHubUser,
@@ -67,6 +68,13 @@ function App() {
         );
     }
 
+    function handleSelectRepository(repo) {
+        setSelectedRepository(repo);
+
+        // Close the README panel when switching repositories
+        setOpenReadmeRepositoryId(null);
+    }
+
     if (loading) {
         return (
             <main className="page">
@@ -102,6 +110,7 @@ function App() {
 
     return (
         <main className="page">
+            {/* Dashboard Header */}
             <header className="dashboard-header">
                 <div className="brand">
                     <div className="brand-icon">R</div>
@@ -127,11 +136,12 @@ function App() {
 
             {error && <p className="error">{error}</p>}
 
+            {/* Repository Selector */}
             <section className="project-selection-section">
                 <ProjectSelector
                     repositories={repositories}
                     selectedRepository={selectedRepository}
-                    onSelectRepository={setSelectedRepository}
+                    onSelectRepository={handleSelectRepository}
                 />
             </section>
 
@@ -146,110 +156,110 @@ function App() {
                 </section>
             ) : (
                 <>
+                    {/* Selected Repository Overview */}
                     {selectedRepository && (
-                        <>
-                            <section className="selected-project">
-                                <div className="selected-project-header">
-                                    <div>
-                                        <p className="section-eyebrow">
-                                            SELECTED PROJECT
-                                        </p>
-
-                                        <h2>
-                                            {selectedRepository.name}
-                                        </h2>
-
-                                        <p className="project-description">
-                                            {selectedRepository.description ||
-                                                "No description provided."}
-                                        </p>
-                                    </div>
-
-                                    <a
-                                        className="github-link"
-                                        href={selectedRepository.url}
-                                        target="_blank"
-                                        rel="noreferrer"
-                                    >
-                                        View on GitHub ↗
-                                    </a>
-                                </div>
-
-                                <div className="project-tags">
-                                    <span>
-                                        {selectedRepository.language ||
-                                            "Language not detected"}
-                                    </span>
-
-                                    <span>
-                                        {selectedRepository.isPrivate
-                                            ? "Private"
-                                            : "Public"}
-                                    </span>
-
-                                    <span>
-                                        Branch:{" "}
-                                        {selectedRepository.defaultBranch}
-                                    </span>
-                                </div>
-
-                                <div className="project-metrics">
-                                    <div className="project-metric">
-                                        <span>Stars</span>
-                                        <strong>
-                                            {selectedRepository.stars}
-                                        </strong>
-                                    </div>
-
-                                    <div className="project-metric">
-                                        <span>Forks</span>
-                                        <strong>
-                                            {selectedRepository.forks}
-                                        </strong>
-                                    </div>
-
-                                    <div className="project-metric">
-                                        <span>Open issues</span>
-                                        <strong>
-                                            {selectedRepository.openIssues}
-                                        </strong>
-                                    </div>
-                                </div>
-
-                                <div className="latest-commit">
-                                    <span className="commit-label">
-                                        LATEST COMMIT
-                                    </span>
-
-                                    <p className="commit-message">
-                                        {selectedRepository.lastCommitMessage ||
-                                            "No commit message available"}
+                        <section className="selected-project">
+                            <div className="selected-project-header">
+                                <div>
+                                    <p className="section-eyebrow">
+                                        SELECTED PROJECT
                                     </p>
 
-                                    <div className="commit-meta">
-                                        <span>
-                                            {selectedRepository.lastCommitAuthor ||
-                                                selectedRepository.owner}
-                                        </span>
+                                    <h2>{selectedRepository.name}</h2>
 
-                                        {selectedRepository.lastCommitDate && (
-                                            <span>
-                                                {new Date(
-                                                    selectedRepository.lastCommitDate
-                                                ).toLocaleDateString()}
-                                            </span>
-                                        )}
-                                    </div>
+                                    <p className="project-description">
+                                        {selectedRepository.description ||
+                                            "No description provided."}
+                                    </p>
                                 </div>
-                            </section>
 
-                            {/* Feature 3: Commit history for selected repository */}
-                            <CommitHistory
-                                repository={selectedRepository}
-                            />
-                        </>
+                                <a
+                                    className="github-link"
+                                    href={selectedRepository.url}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                >
+                                    View on GitHub ↗
+                                </a>
+                            </div>
+
+                            <div className="project-tags">
+                                <span>
+                                    {selectedRepository.language ||
+                                        "Language not detected"}
+                                </span>
+
+                                <span>
+                                    {selectedRepository.isPrivate
+                                        ? "Private"
+                                        : "Public"}
+                                </span>
+
+                                <span>
+                                    Branch: {selectedRepository.defaultBranch}
+                                </span>
+                            </div>
+
+                            <div className="project-metrics">
+                                <div className="project-metric">
+                                    <span>Stars</span>
+                                    <strong>{selectedRepository.stars}</strong>
+                                </div>
+
+                                <div className="project-metric">
+                                    <span>Forks</span>
+                                    <strong>{selectedRepository.forks}</strong>
+                                </div>
+
+                                <div className="project-metric">
+                                    <span>Open issues</span>
+                                    <strong>{selectedRepository.openIssues}</strong>
+                                </div>
+                            </div>
+
+                            <div className="latest-commit">
+                                <span className="commit-label">
+                                    LATEST COMMIT
+                                </span>
+
+                                <p className="commit-message">
+                                    {selectedRepository.lastCommitMessage ||
+                                        "No commit message available"}
+                                </p>
+
+                                <div className="commit-meta">
+                                    <span>
+                                        {selectedRepository.lastCommitAuthor ||
+                                            selectedRepository.owner}
+                                    </span>
+
+                                    {selectedRepository.lastCommitDate && (
+                                        <span>
+                                            {new Date(
+                                                selectedRepository.lastCommitDate
+                                            ).toLocaleDateString()}
+                                        </span>
+                                    )}
+                                </div>
+                            </div>
+                        </section>
                     )}
 
+                    {/* Commit History */}
+                    {selectedRepository && (
+                        <CommitHistory
+                            repository={selectedRepository}
+                        />
+                    )}
+
+                    {/* Repository Health Dashboard */}
+                    {selectedRepository && (
+                        <RepositoryHealth
+                            repository={selectedRepository}
+                        />
+                    )}
+
+                    {/* Repository Cards */}
                     <section className="repositories-section">
                         <div className="section-heading">
                             <div>
@@ -284,7 +294,7 @@ function App() {
                                             type="button"
                                             className="repository-card-select"
                                             onClick={() =>
-                                                setSelectedRepository(repo)
+                                                handleSelectRepository(repo)
                                             }
                                         >
                                             <div className="repo-card-top">

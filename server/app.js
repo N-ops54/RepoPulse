@@ -7,6 +7,7 @@ import session from "express-session";
 import authRoutes from "./routes/authRoutes.js";
 import repositoryRoutes from "./routes/repositoryRoutes.js";
 import activityRoutes from "./routes/activityRoutes.js";
+import healthRoutes from "./routes/healthRoutes.js";
 
 const app = express();
 
@@ -61,6 +62,9 @@ app.use("/api/repositories", repositoryRoutes);
 
 // Repository activity routes
 app.use("/api/activity", activityRoutes);
+
+//Repo health scores
+app.use("/api/health", healthRoutes);
 
 // Handle unknown routes
 app.use((req, res) => {
