@@ -10,9 +10,11 @@ const GITHUB_TOKEN_URL =
 
 const GITHUB_API_URL = "https://api.github.com";
 
+
 export function startGitHubLogin(req, res) {
     if (
         !githubOAuthConfig.clientId ||
+        !githubOAuthConfig.clientSecret ||
         !githubOAuthConfig.callbackUrl
     ) {
         return res.status(500).send(
@@ -31,8 +33,22 @@ export function startGitHubLogin(req, res) {
         state,
     });
 
-    res.redirect(`${GITHUB_AUTHORIZE_URL}?${params.toString()}`);
+    // Save the session before redirecting to GitHub
+    req.session.save((error) => {
+        if (error) {
+            console.error("OAuth session save error:", error);
+
+            return res.status(500).send(
+                "Could not initialize GitHub login."
+            );
+        }
+
+        res.redirect(
+            `${GITHUB_AUTHORIZE_URL}?${params.toString()}`
+        );
+    });
 }
+
 
 export async function githubCallback(req, res) {
     const { code, state, error } = req.query;

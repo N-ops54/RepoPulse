@@ -29,6 +29,7 @@ app.use(
 // Parse JSON request bodies
 app.use(express.json());
 
+
 // Session configuration
 app.use(
     session({
@@ -36,9 +37,10 @@ app.use(
         secret: process.env.SESSION_SECRET,
         resave: false,
         saveUninitialized: false,
+        rolling: true,
         cookie: {
             httpOnly: true,
-            secure: false, // Local development only
+            secure: false,
             sameSite: "lax",
             maxAge: 24 * 60 * 60 * 1000,
         },
