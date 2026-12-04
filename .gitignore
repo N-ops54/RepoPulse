@@ -26,3 +26,6 @@ Thumbs.db
 
 # git creds
 repo-pulse-private-key.pem
+
+#postman-cred
+.postman
