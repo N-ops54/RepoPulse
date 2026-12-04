@@ -8,10 +8,14 @@ import session from "express-session";
 
 import pool from "./config/db.js";
 
+// Existing routes
 import authRoutes from "./routes/authRoutes.js";
 import repositoryRoutes from "./routes/repositoryRoutes.js";
 import activityRoutes from "./routes/activityRoutes.js";
 import healthRoutes from "./routes/healthRoutes.js";
+
+// New username/password authentication routes
+import userAuthRoutes from "./routes/userAuthRoutes.js";
 
 const app = express();
 
@@ -29,7 +33,6 @@ app.use(
 // Parse JSON request bodies
 app.use(express.json());
 
-
 // Session configuration
 app.use(
     session({
@@ -37,10 +40,9 @@ app.use(
         secret: process.env.SESSION_SECRET,
         resave: false,
         saveUninitialized: false,
-        rolling: true,
         cookie: {
             httpOnly: true,
-            secure: false,
+            secure: false, // Local development only
             sameSite: "lax",
             maxAge: 24 * 60 * 60 * 1000,
         },
@@ -81,8 +83,11 @@ app.get("/api/db-test", async (req, res) => {
     }
 });
 
-// GitHub authentication routes
+// GitHub OAuth authentication routes
 app.use("/auth", authRoutes);
+
+// Username/password authentication routes
+app.use("/api/auth", userAuthRoutes);
 
 // GitHub repository routes
 app.use("/api/repositories", repositoryRoutes);
