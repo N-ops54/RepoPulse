@@ -1,24 +1,23 @@
 
 import {
-    getRepositories,
-    getRepositoryReadme,
-} from "../services/githubService.js";
+    getOrganizationRepositories,
+    getOrganizationRepositoryReadme,
+} from "../services/githubAppService.js";
 
 export async function listRepositories(req, res) {
     try {
-        const accessToken = req.session.github.accessToken;
+        const repositories = await getOrganizationRepositories();
 
-        const repositories = await getRepositories(accessToken);
-
-        res.json({
+        return res.json({
             count: repositories.length,
             repositories,
+            source: "hissupport",
         });
     } catch (error) {
         console.error("Repository fetch error:", error.message);
 
-        res.status(error.status || 500).json({
-            message: "Could not fetch GitHub repositories.",
+        return res.status(error.status || 500).json({
+            message: "Could not fetch hissupport repositories.",
             error: error.message,
         });
     }
@@ -26,20 +25,18 @@ export async function listRepositories(req, res) {
 
 export async function getReadme(req, res) {
     try {
-        const accessToken = req.session.github.accessToken;
         const { owner, repository } = req.params;
 
-        const readme = await getRepositoryReadme(
+        const readme = await getOrganizationRepositoryReadme(
             owner,
-            repository,
-            accessToken
+            repository
         );
 
-        res.json(readme);
+        return res.json(readme);
     } catch (error) {
         console.error("README fetch error:", error.message);
 
-        res.status(error.status || 500).json({
+        return res.status(error.status || 500).json({
             message: "Could not fetch repository README.",
             error: error.message,
         });
