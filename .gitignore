@@ -28,4 +28,4 @@ Thumbs.db
 repo-pulse-private-key.pem
 
 #postman-cred
-.postman
+.postman/
