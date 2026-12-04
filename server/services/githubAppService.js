@@ -134,6 +134,7 @@ export async function githubAppRequest(endpoint) {
 }
 
 // Fetch repositories accessible to the GitHub App installation
+
 export async function getOrganizationRepositories() {
     const repositories = [];
 
@@ -143,7 +144,6 @@ export async function getOrganizationRepositories() {
         );
 
         const currentRepositories = data.repositories || [];
-
         repositories.push(...currentRepositories);
 
         if (currentRepositories.length < 100) {
@@ -151,24 +151,67 @@ export async function getOrganizationRepositories() {
         }
     }
 
-    return repositories.map((repo) => ({
-        id: repo.id,
-        name: repo.name,
-        fullName: repo.full_name,
-        description: repo.description,
-        owner: repo.owner.login,
-        ownerAvatar: repo.owner.avatar_url,
-        url: repo.html_url,
-        defaultBranch: repo.default_branch,
-        language: repo.language,
-        stars: repo.stargazers_count,
-        forks: repo.forks_count,
-        openIssues: repo.open_issues_count,
-        updatedAt: repo.updated_at,
-        pushedAt: repo.pushed_at,
-        isPrivate: repo.private,
-    }));
+    const enrichedRepositories = await Promise.all(
+        repositories.map(async (repo) => {
+            let latestCommit = {
+                message: "No commits found",
+                date: null,
+                author: null,
+            };
+
+            try {
+                const commits = await githubAppRequest(
+                    `/repos/${encodeURIComponent(repo.owner.login)}/${encodeURIComponent(repo.name)}/commits?per_page=1`
+                );
+
+                if (commits.length > 0) {
+                    const commit = commits[0];
+
+                    latestCommit = {
+                        message: commit.commit.message,
+                        date: commit.commit.author?.date || null,
+                        author:
+                            commit.author?.login ||
+                            commit.commit.author?.name ||
+                            "Unknown",
+                    };
+                }
+            } catch (error) {
+                console.error(
+                    `Latest commit fetch failed for ${repo.full_name}:`,
+                    error.message
+                );
+
+                latestCommit.message = "Could not load latest commit";
+            }
+
+            return {
+                id: repo.id,
+                name: repo.name,
+                fullName: repo.full_name,
+                description: repo.description,
+                owner: repo.owner.login,
+                ownerAvatar: repo.owner.avatar_url,
+                url: repo.html_url,
+                defaultBranch: repo.default_branch,
+                language: repo.language,
+                stars: repo.stargazers_count,
+                forks: repo.forks_count,
+                openIssues: repo.open_issues_count,
+                updatedAt: repo.updated_at,
+                pushedAt: repo.pushed_at,
+                isPrivate: repo.private,
+                lastCommitMessage: latestCommit.message,
+                lastCommitDate: latestCommit.date,
+                lastCommitAuthor: latestCommit.author,
+            };
+        })
+    );
+
+    return enrichedRepositories;
 }
+
+
 
 
 
