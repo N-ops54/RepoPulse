@@ -29,3 +29,8 @@ repo-pulse-private-key.pem
 
 #postman-cred
 .postman/
+
+#login-test
+diagnoseLogin.js
+resetMasterPassword.js
+testMasterPassword.js
